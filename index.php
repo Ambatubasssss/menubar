@@ -1,137 +1,46 @@
 <?php
-// index.php
-// This page retrieves the navbar CSS and navbar HTML from the database and displays them.
+// Menu bar - loads navbar from site_settings. Uses only index.php, secret.php, menu_db.sql
 
-require_once "secret.php";
+require_once __DIR__ . '/secret.php';
 
-// Helper function: fetch a setting by its key.
-function getSettingValue(mysqli $conn, string $key): ?string
-{
+function getSettingValue($conn, $key) {
     $sql = "SELECT setting_value FROM site_settings WHERE setting_key = ? LIMIT 1";
     $stmt = mysqli_prepare($conn, $sql);
-
-    if (!$stmt) {
-        return null;
-    }
-
+    if (!$stmt) return null;
     mysqli_stmt_bind_param($stmt, "s", $key);
-
     if (!mysqli_stmt_execute($stmt)) {
         mysqli_stmt_close($stmt);
         return null;
     }
-
     $result = mysqli_stmt_get_result($stmt);
-    $value = null;
-
-    if ($result && ($row = mysqli_fetch_assoc($result))) {
-        $value = $row["setting_value"];
-    }
-
+    $value = $result && ($row = mysqli_fetch_assoc($result)) ? $row["setting_value"] : null;
     mysqli_stmt_close($stmt);
     return $value;
 }
 
-// Fetch the CSS and HTML from the database.
-$navbarCss = getSettingValue($conn, "navbar_css");
-$navbarHtml = getSettingValue($conn, "navbar_html");
+$navbarCss = getSettingValue($conn, "navbar_css") ?? "/* navbar_css not found */";
+$navbarHtml = getSettingValue($conn, "navbar_html") ?? "<p>Import menu_db.sql and add navbar_html to site_settings.</p>";
 
-// Beginner-friendly fallbacks if something is missing.
-if ($navbarCss === null) {
-    $navbarCss = "/* Failed to load navbar_css from the database. */";
-}
-
-if ($navbarHtml === null) {
-    $navbarHtml = "<p>Failed to load navbar_html from the database. Please import tago.sql and check the site_settings table.</p>";
-}
+mysqli_close($conn);
 ?>
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Database-Driven Navbar Demo</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Bar Demo</title>
     <style>
-        /* Navbar CSS fetched from the database */
         <?php echo $navbarCss; ?>
-
-        /* Ensure navbar is blue (override if DB has old value) */
-        .navbar {
-            background: #0066cc !important;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-        }
-
-        .container {
-            padding: 16px;
-            text-align: center;
-        }
-
-        .container h1 {
-            color: #0066cc;
-        }
+        .navbar { background: #0066cc !important; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f5f5f5; }
+        main { max-width: 960px; margin: 20px auto; padding: 20px; background: #fff; }
     </style>
 </head>
 <body>
-
-<?php
-// Output the navbar HTML loaded from the database
-echo $navbarHtml;
-?>
-
-<div class="container">
-    <h1>Welcome baby baste</h1>
-</div>
-
-<?php
-// Always close the DB connection when you're done.
-mysqli_close($conn);
-?>
-
-<!-- Security: Disable developer tools and right-click -->
-<script>
-// Disable right-click context menu
-document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-    alert('Inspect is disabled on this page.');
-});
-
-// Disable keyboard shortcuts for developer tools
-document.addEventListener('keydown', function(e) {
-    // F12 key
-    if (e.key === 'F12') {
-        e.preventDefault();
-        alert('Inspect is disabled on this page.');
-        return false;
-    }
-    
-    // Ctrl+Shift+I (Chrome/Edge DevTools)
-    if (e.ctrlKey && e.shiftKey && e.key === 'I') {
-        e.preventDefault();
-        alert('Inspect is disabled on this page.');
-        return false;
-    }
-    
-    // Ctrl+Shift+J (Chrome/Edge Console)
-    if (e.ctrlKey && e.shiftKey && e.key === 'J') {
-        e.preventDefault();
-        alert('Inspect is disabled on this page.');
-        return false;
-    }
-    
-    // Ctrl+U (View Source)
-    if (e.ctrlKey && e.key === 'u') {
-        e.preventDefault();
-        alert('Inspect is disabled on this page.');
-        return false;
-    }
-});
-</script>
-
+    <header><?php echo $navbarHtml;?</header>
+    <main>
+        <h1>Welcome baby baste</h1>
+        <p>Menu items are loaded from the <code>site_settings</code> table in the database.</p>
+    </main>
 </body>
 </html>

@@ -1,8 +1,8 @@
 -- Create database
-CREATE DATABASE IF NOT EXISTS menudb;
+CREATE DATABASE IF NOT EXISTS menu_db;
 
 -- Use the database
-USE menudb;
+USE menu_db;
 
 -- Create table: site_settings
 -- This table stores key/value settings (including HTML and CSS) that your PHP pages can fetch.
